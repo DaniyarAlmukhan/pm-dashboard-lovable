@@ -1,0 +1,510 @@
+/* ── Base shimmer ─────────────────────────────────────────────── */
+
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+@keyframes fadeInSkeleton {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.skeleton {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    var(--color-border-light) 25%,
+    var(--color-skeleton-shimmer) 37%,
+    var(--color-border-light) 63%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* ── KPI Row ─────────────────────────────────────────────────── */
+
+.skeleton-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.skeleton-kpi-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeInSkeleton 0.4s ease both;
+}
+
+/* ── Table ────────────────────────────────────────────────────── */
+
+.skeleton-table {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.skeleton-table__header {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.skeleton-table__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-border-light);
+  animation: fadeInSkeleton 0.3s ease both;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+/* ── Cards (Onboarding) ──────────────────────────────────────── */
+
+.skeleton-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.skeleton-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeInSkeleton 0.4s ease both;
+
+  &__footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}
+
+/* ── Map ──────────────────────────────────────────────────────── */
+
+.skeleton-map {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 500px;
+
+  &__toolbar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+  }
+
+  &__canvas {
+    flex: 1;
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  &__silhouette {
+    width: 100%;
+    height: 100%;
+    animation: skeletonPulse 2s ease-in-out infinite;
+
+    path {
+      fill: var(--color-border-light);
+      stroke: var(--color-border);
+      stroke-width: 1;
+    }
+  }
+}
+
+@keyframes skeletonPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.9; }
+}
+
+/* ── Form ─────────────────────────────────────────────────────── */
+
+.skeleton-form {
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &__field {
+    animation: fadeInSkeleton 0.4s ease both;
+  }
+}
+
+/* ── Timeline (ERSOP) ─────────────────────────────────────────── */
+
+.skeleton-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skeleton-timeline__item {
+  display: flex;
+  gap: 16px;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeInSkeleton 0.4s ease both;
+}
+
+.skeleton-timeline__date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50px;
+}
+
+.skeleton-timeline__body {
+  flex: 1;
+}
+
+.skeleton-timeline__pills {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ── Risk cards ───────────────────────────────────────────────── */
+
+.skeleton-risk-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skeleton-risk-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeInSkeleton 0.4s ease both;
+
+  &__body {
+    flex: 1;
+  }
+}
+
+/* ── Document groups ──────────────────────────────────────────── */
+
+.skeleton-doc-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.skeleton-doc-group {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  animation: fadeInSkeleton 0.4s ease both;
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+/* ── Country Stats (map overlay) ─────────────────────────────── */
+
+.skeleton-cstats {
+  display: flex;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+  // Match `.cstats` min-height so that the transition from skeleton to real
+  // content does not shift the map container below.
+  min-height: 220px;
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    padding: 12px 18px 14px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--color-primary-100);
+    min-width: 0;
+    animation: fadeInSkeleton 0.4s ease both;
+
+    &--wide {
+      flex: 1;
+      min-width: 280px;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  &__metrics {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  &__chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-50);
+    min-width: 80px;
+  }
+
+  &__ranks {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  &__rank {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__rank-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__rank-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 3px;
+  }
+}
+
+/* ── Statistics page (inspections) ────────────────────────────── */
+
+.skeleton-stats {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+
+  &__kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    padding: 14px 24px;
+    flex-shrink: 0;
+  }
+
+  &__kpi {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    animation: fadeInSkeleton 0.4s ease both;
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 12px;
+    padding: 0 24px 24px;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  &__main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  &__table-wrap {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__thead {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--color-background);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__trow {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 10px;
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--color-border-light);
+    animation: fadeInSkeleton 0.3s ease both;
+  }
+
+  &__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--color-border);
+    margin-top: auto;
+  }
+
+  &__side {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  &__regions {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    flex: 1;
+  }
+
+  &__region {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    animation: fadeInSkeleton 0.4s ease both;
+  }
+
+  &__region-body {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ── Multi-line text (markdown placeholder) ───────────────────── */
+
+.skeleton-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeleton-letter-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0.5rem 0;
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+}
+
+/* ── Onboarding enterprise cards ──────────────────────────────── */
+/* Должно идеально повторять .enterprise-card (см. onboarding.page.scss) */
+
+.skeleton-enterprise-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.skeleton-enterprise-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  animation: fadeInSkeleton 0.4s ease both;
+
+  &__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__flags {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Gov results ──────────────────────────────────────────────── */
+
+.skeleton-gov-results {
+  &__header {
+    margin-bottom: 24px;
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────── */
+/* Мерцание скелетона — три бегущие анимации сразу (shimmer, fadeInSkeleton, skeletonPulse).
+   При системной настройке «уменьшить движение» их глушим: блоки остаются на месте и видны,
+   просто перестают двигаться. Паттерн в проекте уже используется (asm, maintenance, паспорт V2). */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .skeleton-table__row,
+  .skeleton-map__silhouette {
+    animation: none;
+  }
+}

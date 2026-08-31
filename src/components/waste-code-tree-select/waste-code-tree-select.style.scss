@@ -1,0 +1,188 @@
+// Иерархический мультиселект видов отхода: группа → подгруппа → код.
+// Ширину задаёт вызывающий своим классом — на «Движении отходов» это колонка фильтров,
+// на «Инвентаризации отходов» — шапка с остальными селектами.
+.wcts {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+
+  &--disabled { opacity: 0.6; pointer-events: none; }
+
+  &__field {
+    width: 100%;
+    min-height: 2.125rem; // 34px — как у app-select, чтобы фильтры стояли в одну линию
+    display: flex;
+    align-items: center;
+    padding: 0 2.1rem 0 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font: inherit;
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-primary);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover { border-color: var(--color-text-tertiary); }
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.12);
+    }
+  }
+
+  &__value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--empty { color: var(--color-text-secondary); }
+  }
+
+  &__chev,
+  &__clear {
+    position: absolute;
+    right: 0.6rem;
+    top: 1.06rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text-tertiary);
+  }
+
+  &__chev {
+    pointer-events: none;
+    transition: transform var(--transition-fast);
+    &--open { transform: translateY(-50%) rotate(180deg); }
+  }
+
+  &__clear {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+
+    &:hover { color: var(--color-danger); background: var(--color-danger-light); }
+  }
+
+  // Список живёт в body (портал), поэтому координаты, ширину и предельную высоту он получает
+  // инлайном — от поля и от краёв экрана, а не от родителя с прокруткой, который его резал.
+  // z-index выше карты потоков, KPI-плашек и шапок страниц, но ниже модальных окон (1000).
+  &__list {
+    position: fixed;
+    z-index: 900;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 0.25rem;
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.25rem;
+  }
+
+  &__search-icon { color: var(--color-text-tertiary); flex: none; }
+
+  &__search-input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-primary);
+  }
+
+  &__all {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    font: inherit;
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-secondary);
+    padding: 0.45rem 0.6rem;
+    cursor: pointer;
+    margin-bottom: 0.25rem;
+
+    &:hover { background: var(--color-primary-50); }
+    &--on { color: var(--color-primary); font-weight: 600; }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.4rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-primary);
+
+    &:hover { background: var(--color-primary-50); }
+
+    &--group { font-weight: 600; }
+    &--sub { padding-left: 1.2rem; }
+    &--code { padding-left: 2.4rem; cursor: pointer; }
+  }
+
+  &__check {
+    flex: none;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+  }
+
+  &__branch {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 0;
+    flex: 1;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  &__code {
+    flex: none;
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__tons {
+    flex: none;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-xxs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__none {
+    padding: 0.6rem;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-2xs);
+    text-align: center;
+  }
+}

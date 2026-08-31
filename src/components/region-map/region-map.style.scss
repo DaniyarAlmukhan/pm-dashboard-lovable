@@ -1,0 +1,206 @@
+// Карта областей. Цвета — только DS-токены: своя палитра рядом с приложением
+// означала бы два разных «синих» на соседних экранах.
+
+.rmap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  // Подложка вынесена в переменную: экран-сводка кладёт карту на свой ровный фон, а экраны
+  // с подвижной картой оставляют мягкое пятно, отделяющее полотно от страницы.
+  background: var(
+    --rmap-bg,
+    radial-gradient(ellipse at 50% 42%, var(--color-surface) 0%, var(--color-background) 78%)
+  );
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  // Статичная карта не двигается — и курсор не должен обещать обратного.
+  &--fixed {
+    cursor: default;
+
+    &:active {
+      cursor: default;
+    }
+  }
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__region {
+    fill: rgba(var(--color-primary-rgb), 0.04);
+    stroke: rgba(var(--color-primary-rgb), 0.16);
+    stroke-width: 1;
+    cursor: pointer;
+    transition: fill var(--transition-fast), stroke var(--transition-fast);
+
+    &:hover {
+      fill: rgba(var(--color-primary-rgb), 0.1);
+      stroke: rgba(var(--color-primary-rgb), 0.36);
+    }
+
+    &--active {
+      fill: rgba(var(--color-primary-rgb), 0.16);
+      stroke: var(--color-primary);
+      stroke-width: 1.6;
+    }
+  }
+
+  // Крупный план одной области: соседние гаснут до контура, выбранная остаётся в полную силу
+  // и обводится жирнее. Убери соседей совсем — область повисла бы в пустоте без берегов,
+  // и понять, куда смотришь, было бы не по чему.
+  &--focused &__region {
+    opacity: 0.16;
+    pointer-events: none;
+    transition: opacity var(--transition-fast);
+
+    &--active {
+      opacity: 1;
+      pointer-events: auto;
+      stroke-width: 2.2;
+    }
+
+    // Ступени закраски по величине показателя. Идут после :hover и --active и повторяют
+    // селектор с :hover: иначе наведение сбрасывало бы интенсивность на свою заливку,
+    // и область под курсором читалась бы как менее значимая, чем есть.
+    // Подсветка при наведении и выделение активного остаются обводкой.
+    &--fill1,
+    &--fill1:hover {
+      fill: rgba(var(--color-primary-rgb), 0.1);
+    }
+
+    &--fill2,
+    &--fill2:hover {
+      fill: rgba(var(--color-primary-rgb), 0.24);
+    }
+
+    &--fill3,
+    &--fill3:hover {
+      fill: rgba(var(--color-primary-rgb), 0.4);
+    }
+
+    &--fill4,
+    &--fill4:hover {
+      fill: rgba(var(--color-primary-rgb), 0.58);
+    }
+
+    &--fill5,
+    &--fill5:hover {
+      fill: rgba(var(--color-primary-rgb), 0.78);
+    }
+  }
+
+  // На крупном плане подписи соседних областей скрыты совсем: приглушённые, они всё равно
+  // налезали бы на точки предприятий, ради которых к области и приближались.
+  &__choro-label--muted {
+    display: none;
+  }
+
+  &__choro-name {
+    fill: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  // Доля крупнее и темнее названия: на закрашенной карте читают её, а имя области
+  // служит подписью к числу. Обводка отделяет текст от заливки под ним — на тёмных
+  // ступенях без неё цифра сливается с областью.
+  &__choro-share {
+    fill: var(--color-text-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    text-anchor: middle;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: var(--color-surface);
+    stroke-width: 3;
+    stroke-linejoin: round;
+  }
+
+  // Масштаб стоит над кнопкой полноэкранного режима — та живёт в области просмотра
+  // и общая для всех вкладок, поэтому нижний угол занят ею.
+  &__zoom {
+    position: absolute;
+    right: 14px;
+    bottom: 56px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__zoom-btn {
+    width: 28px;
+    height: 28px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: var(--font-size-md);
+    line-height: 1;
+
+    &:hover {
+      border-color: var(--color-primary);
+      color: var(--color-text-primary);
+    }
+  }
+
+  // Низ, а не верх: сверху лежит ряд кнопок показателя, и при переносе их в две строки
+  // любой верхний отступ всё равно оказался бы под ними. Правый нижний угол занят
+  // масштабом и полноэкранным режимом, поэтому подсказка идёт в левый нижний.
+  &__inspect {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    z-index: 6;
+    min-width: 220px;
+    max-width: 320px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 9px 11px;
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+  }
+}
+
+// Содержимое подсказки. Живёт рядом с картой, а не у экрана: подсказку рисует карта,
+// и её строки обязаны выглядеть одинаково на всех экранах, которые её показывают.
+.map-tip {
+  &__title {
+    font-weight: 650;
+    font-size: var(--font-size-sm);
+    margin-bottom: 5px;
+    color: var(--color-text-primary);
+  }
+
+  &__row {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 2px 0;
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-secondary);
+
+    b {
+      color: var(--color-text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__warn {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-2xs);
+  }
+}

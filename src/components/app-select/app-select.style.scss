@@ -1,0 +1,137 @@
+// Единый селект-фильтр приложения. Кастомный выпадающий список (нативный <select> не стилизуется).
+// Ширину задаёт вызывающий — модификаторами --sm/--md/--lg или своим классом.
+.app-select {
+  position: relative;
+  min-width: 0;
+  width: 12.5rem; // 200px — дефолт; переопределяется модификатором ширины
+  flex: 0 0 auto;
+
+  &--sm { width: 10rem; }    // 160px
+  &--md { width: 12.5rem; }  // 200px
+  &--lg { width: 15rem; }    // 240px
+  &--auto { width: auto; }
+
+  &--disabled { opacity: 0.6; pointer-events: none; }
+
+  &__input {
+    width: 100%;
+    height: 2.125rem; // 34px
+    padding: 0 2.1rem 0 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: var(--font-size-2xs);
+    font-family: inherit;
+    color: var(--color-text-primary);
+    outline: none;
+    cursor: pointer;
+    text-overflow: ellipsis;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+    &:hover { border-color: var(--color-text-tertiary); }
+    &:focus {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.12);
+    }
+
+    // Плейсхолдер как обычный текст (это «Все …», не подсказка); при поиске — приглушается.
+    &::placeholder { color: var(--color-text-primary); opacity: 1; }
+    &:focus::placeholder { color: var(--color-text-tertiary); }
+    &:disabled { cursor: not-allowed; }
+  }
+
+  &__chev,
+  &__clear {
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text-tertiary);
+    pointer-events: none;
+  }
+
+  &__chev {
+    transition: transform var(--transition-fast);
+    &--open { transform: translateY(-50%) rotate(180deg); }
+  }
+
+  &__clear {
+    pointer-events: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+
+    &:hover { color: var(--color-danger); background: var(--color-danger-light); }
+  }
+
+  &__list {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 100%;
+    max-height: 20rem;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 0.25rem;
+  }
+
+  &__opt {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-2xs);
+    color: var(--color-text-primary);
+    cursor: pointer;
+
+    &--active { background: var(--color-primary-50); }
+    &--selected .app-select__opt-label { color: var(--color-primary); font-weight: 600; }
+
+    // Пункт объявлен, но выбрать его нельзя: показываем приглушённым и без подсветки
+    // наведения — иначе он выглядит рабочим и клик читается как сбой.
+    &--disabled {
+      color: var(--color-text-tertiary);
+      cursor: not-allowed;
+
+      &.app-select__opt--active { background: transparent; }
+    }
+    &--all {
+      color: var(--color-text-secondary);
+      border-bottom: 1px solid var(--color-border);
+      border-radius: 0;
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  &__opt-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__opt-sub {
+    flex-shrink: 0;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-xxs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__none {
+    padding: 0.6rem;
+    color: var(--color-text-tertiary);
+    font-size: var(--font-size-2xs);
+    text-align: center;
+  }
+}

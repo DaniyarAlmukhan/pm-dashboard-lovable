@@ -1,0 +1,21 @@
+@import './reset';
+@import './variables';
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: 'Inter', 'Manrope', sans-serif;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+#root {
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}

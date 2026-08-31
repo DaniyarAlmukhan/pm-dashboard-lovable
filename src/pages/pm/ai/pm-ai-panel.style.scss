@@ -1,0 +1,674 @@
+// Ассистент «Обзора эмиссий»: вызывная кнопка и выдвижная панель разговора.
+//
+// Оба блока живут внутри .pm-dash и пользуются его токенами — своей палитры у ассистента нет
+// намеренно: он меняет цвет вместе с направлением, как полосы рейтинга и заливка карты.
+// Тёмного варианта у экрана нет, поэтому и здесь его нет.
+
+// Ширина панели объявлена на экране, а не на самой панели: на неё же отъезжает кнопка и
+// поджимается карта с нижними полосами — соседи, а не потомки, и по наследованию от панели
+// токен до них не дошёл бы. :has(.pm-ai) вместо голого .pm-dash, чтобы не занимать имя на
+// экране без ассистента; сам приём тот же, каким экран красит себя по активной вкладке.
+.pm-dash:has(.pm-ai) {
+  --pm-ai-w: 23rem;
+}
+
+// Токены ассистента объявлены на обоих корнях: кнопка панели не потомок, а сосед — она
+// остаётся на виду и при открытой панели, поэтому вложить её внутрь нельзя.
+.pm-ai,
+.pm-ai-fab {
+  // Градиент собран из существующих токенов: активное направление и акцент экрана. Отдельный
+  // «фирменный» цвет ассистента спорил бы с картой, которую он же и объясняет.
+  --pm-ai-from: var(--pm-tint);
+  --pm-ai-to: var(--pm-accent);
+  --pm-ai-glow: rgba(var(--color-primary-rgb), 0.42);
+}
+
+/* ── кнопка вызова ───────────────────────────────────────────────────────── */
+
+// Правый нижний угол: полоса вкладок центрируется в области карты и до угла не достаёт,
+// а колонка панелей стоит слева — кнопка не перекрывает ни то, ни другое.
+.pm-ai-fab {
+  position: absolute;
+  // Выше соседей по экрану (у панелей и вкладок z-index: 20) и выше самой панели: в открытом
+  // состоянии кнопка стоит вплотную к её краю и не должна уходить под тень.
+  z-index: 41;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--pm-ai-from), var(--pm-ai-to));
+  color: var(--pm-accent-ink);
+  cursor: pointer;
+  box-shadow: 0 0.375rem 1.25rem var(--pm-ai-glow), var(--pm-shadow);
+  transition: transform 0.34s cubic-bezier(0.2, 0.75, 0.3, 1), box-shadow 0.24s ease-out;
+
+  // Свечение дышит, а не мигает: медленный цикл заметен боковым зрением и не отвлекает от
+  // карты, ради которой экран и открыли. Отдельным слоем — иначе анимация тени пересчитывала
+  // бы и тень самой кнопки.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -0.375rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--pm-ai-glow), transparent 70%);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: pm-ai-breathe 3.6s ease-in-out infinite;
+  }
+
+  &:hover {
+    transform: translateY(-0.125rem);
+    box-shadow: 0 0.5rem 1.5rem var(--pm-ai-glow), var(--pm-shadow);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--pm-ai-to);
+    outline-offset: 0.1875rem;
+  }
+
+  // Открытая панель забирает правый край экрана. Кнопку отводим на её ширину вместе с
+  // отступом панели от края — она остаётся у левой кромки панели и продолжает работать
+  // переключателем, теперь уже с крестиком.
+  &--on {
+    transform: translateX(calc(-1 * (var(--pm-ai-w) + 0.875rem)));
+
+    &::after {
+      animation: none;
+      opacity: 0;
+    }
+
+    &:hover {
+      transform: translateX(calc(-1 * (var(--pm-ai-w) + 0.875rem))) translateY(-0.125rem);
+    }
+  }
+}
+
+@keyframes pm-ai-breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.7;
+    transform: scale(1.12);
+  }
+}
+
+/* ── панель ──────────────────────────────────────────────────────────────── */
+
+// Стороны, а не высота числом: панель считает верх и низ от .pm-dash, а он начинается ровно
+// под шапкой приложения и кончается у низа окна. Шапку так не задеть по построению.
+//
+// Верх — по нижней кромке полосы показателей (её 4.25rem — те же 68px, от которых начинается
+// карта), а не по краю экрана. Полоса прокручивается внутри себя скрытым скроллбаром: поджми
+// её панелью — и у отходов, где показателей девять, последний просто обрезался бы, читаясь
+// как поломка вёрстки. Отступы справа и снизу — родные 0.875rem экрана: панель встаёт
+// карточкой в его сетку, как колонка слева, и перестаёт выглядеть срезанной по краям.
+.pm-ai {
+  position: absolute;
+  z-index: 40;
+  top: 4.25rem;
+  right: 0.875rem;
+  bottom: 0.875rem;
+  width: var(--pm-ai-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 0.75rem;
+  // Матовое стекло здесь стоило кадров: размытие считается по всей площади панели поверх
+  // карты, и на выезде — каждый кадр. Плотный фон разговору идёт больше стекла: под ним
+  // всё равно сплошная лента сообщений.
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-ring);
+  box-shadow: var(--pm-shadow);
+  // Панель едет своим слоем: без этого браузер перерисовывает её содержимое покадрово
+  // вместе с картой под ней.
+  will-change: transform;
+
+  // Закрытая панель уезжает за правый край (его обрезает overflow у .pm-dash) и убирается из
+  // порядка обхода: visibility снимает фокусируемость, чего одна прозрачность не даёт.
+  // К ширине прибавлен отступ от края: на голых 100% панель осталась бы видна полоской.
+  transform: translateX(calc(100% + 0.875rem));
+  opacity: 0;
+  visibility: hidden;
+  transition: transform 0.34s cubic-bezier(0.2, 0.75, 0.3, 1), opacity 0.24s ease-out,
+    visibility 0s linear 0.34s;
+
+  &--on {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    // Появление обратное: видимость возвращается сразу, иначе выезд начался бы вслепую.
+    transition: transform 0.34s cubic-bezier(0.2, 0.75, 0.3, 1), opacity 0.2s ease-out,
+      visibility 0s linear 0s;
+  }
+
+  &__head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--pm-hair);
+  }
+
+  &__head-icon {
+    color: var(--pm-tint);
+    flex: none;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.9375rem;
+  }
+
+  &__close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--pm-muted);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: var(--pm-sunk);
+      color: var(--pm-ink);
+    }
+  }
+
+  // Лента забирает остаток высоты и прокручивается одна: разъезжайся прокрутка по сообщениям,
+  // длинный ответ листался бы внутри своего пузыря, а не вместе с разговором.
+  &__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--pm-ring);
+      border-radius: 3px;
+    }
+  }
+
+  &__welcome {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  &__welcome-text {
+    margin: 0;
+    color: var(--pm-ink-2);
+    font-size: 0.8125rem;
+  }
+
+  &__suggests {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  // Подсказка — вопрос целиком, поэтому выключка по левому краю и перенос строк: обрежь её
+  // многоточием, и выбирать пришлось бы по началу фразы.
+  &__suggest {
+    text-align: left;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--pm-line);
+    border-radius: 0.5rem;
+    background: var(--pm-surface);
+    color: var(--pm-ink-2);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+
+    &:hover:not(:disabled) {
+      border-color: var(--pm-tint);
+      color: var(--pm-ink);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+  }
+
+  &__msg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    max-width: 100%;
+
+    &--user {
+      align-items: flex-end;
+    }
+
+    &--ai {
+      align-items: flex-start;
+    }
+  }
+
+  // Пузырь не шире девяти десятых колонки: во всю ширину реплики собеседников слились бы в
+  // один столбец текста, и чей это ответ, читалось бы только по цвету.
+  &__bubble {
+    max-width: 90%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  &__msg--user &__bubble {
+    background: var(--pm-tint);
+    color: var(--pm-accent-ink);
+    border-bottom-right-radius: 0.25rem;
+  }
+
+  &__msg--ai &__bubble {
+    background: var(--pm-surface);
+    color: var(--pm-ink);
+    border: 1px solid var(--pm-ring);
+    border-bottom-left-radius: 0.25rem;
+  }
+
+  &__bubble--typing {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem;
+  }
+
+  &__dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--pm-muted);
+    animation: pm-ai-dot 1.2s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+
+  /* ── разметка ответа ───────────────────────────────────────────────────── */
+
+  // Markdown приходит с сервера и может содержать что угодно из его словаря: задаём отступы
+  // и кегль всему, что реально встречается, иначе заголовок из ответа встал бы размером с
+  // заголовок экрана.
+  &__md {
+    p {
+      margin: 0 0 0.5rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    h4 {
+      // Наследуем гарнитуру ленты: заголовки экрана набраны шрифтом с засечками, и в реплике
+      // он читался бы как чужая врезка.
+      font-family: inherit;
+      font-size: 0.875rem;
+      margin: 0 0 0.375rem;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 0.5rem;
+      padding-left: 1.125rem;
+    }
+
+    li {
+      margin-bottom: 0.1875rem;
+    }
+
+    code {
+      padding: 0.0625rem 0.25rem;
+      border-radius: 0.25rem;
+      background: var(--pm-sunk);
+      font-size: 0.75rem;
+    }
+
+    // Таблица из ответа шире колонки — прокручиваем её саму, а не разрывая пузырь.
+    table {
+      display: block;
+      width: 100%;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+
+    th,
+    td {
+      padding: 0.25rem 0.375rem;
+      border: 1px solid var(--pm-hair);
+      text-align: left;
+    }
+
+    a {
+      color: var(--pm-tint);
+    }
+  }
+
+  // Названная сущность прямо в тексте: цвет направления и пунктир. Сплошное подчёркивание
+  // спорило бы с обычными ссылками ответа, а один цвет без подчёркивания на цветном экране
+  // не читается как «сюда можно нажать».
+  &__ref {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: var(--pm-tint);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration-style: solid;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    max-width: 90%;
+  }
+
+  // Запасной ход для ссылки, не найденной в тексте: фишка под ответом. Оформлена приглушённее
+  // инлайновой — это не часть фразы, а добавка к ней.
+  &__chip {
+    padding: 0.1875rem 0.5rem;
+    border: 1px dashed var(--pm-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pm-ink-2);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+
+    &:hover {
+      border-color: var(--pm-tint);
+      color: var(--pm-tint);
+    }
+  }
+
+  /* ── след действий на экране ───────────────────────────────────────────── */
+
+  &__deeds {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    max-width: 90%;
+  }
+
+  // Не фишка и не ссылка: это отчёт о сделанном, и выглядеть он должен тише самой реплики.
+  // Цвет направления — единственное, что его выделяет: тем же цветом на экране светится
+  // контрол, о котором строка говорит, и связь читается без объяснений.
+  &__deed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.5rem 0.1875rem 0.375rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: var(--pm-sunk);
+    color: var(--pm-ink-2);
+    font: inherit;
+    font-size: 0.75rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+
+    &:hover {
+      border-color: var(--pm-tint);
+      color: var(--pm-tint);
+      background: transparent;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--pm-tint);
+      outline-offset: 0.125rem;
+    }
+  }
+
+  &__deed-icon {
+    flex: none;
+    color: var(--pm-tint);
+  }
+
+  /* ── поле ввода ────────────────────────────────────────────────────────── */
+
+  &__form {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--pm-hair);
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--pm-line);
+    border-radius: 0.5rem;
+    background: var(--pm-surface);
+    color: var(--pm-ink);
+    font: inherit;
+    font-size: 0.8125rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    &::placeholder {
+      color: var(--pm-muted);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--pm-tint);
+      box-shadow: 0 0 0 3px var(--pm-ai-glow);
+    }
+
+    &:disabled {
+      background: var(--pm-sunk);
+      color: var(--pm-muted);
+    }
+  }
+
+  &__send {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: none;
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, var(--pm-ai-from), var(--pm-ai-to));
+    color: var(--pm-accent-ink);
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    // Пустой вопрос отправлять некуда, и во время ответа второй запрос перебил бы первый:
+    // кнопка гаснет, но остаётся на месте — иначе поле ввода дёргалось бы по ширине.
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+}
+
+@keyframes pm-ai-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-0.1875rem);
+  }
+}
+
+/* ── поджим экрана под открытую панель ──────────────────────────────────── */
+
+// Открытая панель не накрывает карту, а забирает у неё правую полосу: сводку смотрят
+// ВМЕСТЕ с ответами ассистента — «покажи область» бессмысленно, когда половина карты
+// под панелью. Сдвигается всё, что прижато к правому краю, КРОМЕ полосы показателей:
+// она прокручивается внутри себя, и сужение съело бы её последние кнопки. Левую колонку
+// панель не задевает вовсе. Правило живёт в файле ассистента: экран про панель не знает,
+// и это его незнание не должно кончаться правкой его файла.
+.pm-dash:has(.pm-ai--on) {
+  .pm-stage,
+  .pm-legend,
+  .pm-tabs {
+    // Ширина панели плюс её отступ от края и такой же зазор до карты.
+    right: calc(var(--pm-ai-w) + 1.75rem);
+  }
+}
+
+// Поджим происходит МГНОВЕННО, и это осознанно против соблазна анимировать и его.
+//
+// Карта — рисованный SVG страны, а не картинка: на каждое изменение размера холста
+// ResizeObserver внутри неё пересчитывает масштаб и перерисовывает все области с метками
+// и точками объектов. Плавный переход по right означал бы такую перерисовку каждый кадр
+// анимации — те самые рывки на открытии, которых нет на закрытии только потому, что там
+// взгляд провожает уезжающую панель. Скачок же случается ОДИН раз, в самом начале, и его
+// закрывает собой выезжающая панель: к моменту, когда она освободит место, карта давно
+// перерисована. Едет только панель — трансформой, своим слоем, без единой перерисовки.
+.pm-dash:has(.pm-ai) {
+  .pm-stage {
+    transition: left 0.4s cubic-bezier(0.2, 0.75, 0.3, 1), opacity 0.28s ease-out;
+  }
+}
+
+/* ── отклик экрана на действия ассистента ───────────────────────────────── */
+
+// Ассистент переключает экран сам, и без отклика это читается как сбой: карта вдруг стала
+// другой, а почему — непонятно. Подсвечивается ровно тот контрол, который он тронул, цветом
+// активного направления — тем же, которым экран красит выбранное везде остальном.
+//
+// Правило живёт здесь, а не в файле экрана: экран про ассистента не знает, и подсветка —
+// это следствие ассистента, а не свойство вкладки. Метку на корень ставит страница.
+// Ореолом вокруг элемента подсветку сделать нельзя, хотя напрашивается именно она: полоса
+// показателей прокручивается внутри себя (overflow), и всё, что вышло за её край, она
+// срезает — вместе со свечением. Поэтому эффект держится ВНУТРИ границ: короткий рывок
+// масштаба и рамка, нарисованная внутрь. Их не срежет ни один родитель.
+@keyframes pm-ai-echo {
+  0% {
+    transform: scale(1);
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+
+  25% {
+    transform: scale(1.09);
+    box-shadow: inset 0 0 0 0.125rem var(--pm-accent-ink);
+  }
+
+  55% {
+    transform: scale(1);
+    box-shadow: inset 0 0 0 0.125rem var(--pm-accent-ink);
+  }
+
+  80% {
+    transform: scale(1.03);
+    box-shadow: inset 0 0 0 0.125rem var(--pm-accent-ink);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+
+// Светлым блокам белая рамка внутрь не видна — им достаётся цвет направления.
+@keyframes pm-ai-echo-panel {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 transparent, var(--pm-shadow);
+  }
+
+  30%,
+  70% {
+    box-shadow: inset 0 0 0 0.125rem var(--pm-tint), var(--pm-shadow);
+  }
+}
+
+// Активные вкладка и показатель залиты цветом направления — рамка внутрь идёт по нему белым,
+// а рывок масштаба ловит взгляд даже боковым зрением.
+.pm-dash[data-ai-echo~="tab"] .pm-tab--on,
+.pm-dash[data-ai-echo~="metric"] .pm-chip--on {
+  animation: pm-ai-echo 1.5s ease-out;
+}
+
+// Смену области показываем на фильтрах, а не на карте: карта перерисовывается целиком, и
+// вспышка поверх неё потерялась бы, а в фильтрах стоит тот самый выбор области, который
+// ассистент и переключил. Вспышка карты вдобавок оказалась бы под самим рисунком страны —
+// внутренняя тень рисуется под содержимым.
+.pm-dash[data-ai-echo~="region"] .pm-filters {
+  animation: pm-ai-echo-panel 1.5s ease-out;
+}
+
+// Движение здесь — только украшение: у тех, кто просил его отключить, оно вызывает
+// недомогание. Выезд панели и индикатор ответа при этом обязаны оставаться видимыми, поэтому
+// снимаем длительность и цикличность, а не сами состояния.
+@media (prefers-reduced-motion: reduce) {
+  .pm-ai-fab::after {
+    animation: none;
+  }
+
+  .pm-ai-fab,
+  .pm-ai {
+    transition-duration: 0.01ms;
+  }
+
+  // Подсветка отклика — единственное, что сообщает о чужой правке экрана, поэтому она не
+  // снимается, а замирает на видимом кадре: рамка просто держится и гаснет вместе с меткой.
+  .pm-dash[data-ai-echo~="tab"] .pm-tab--on,
+  .pm-dash[data-ai-echo~="metric"] .pm-chip--on {
+    animation: none;
+    box-shadow: inset 0 0 0 0.125rem var(--pm-accent-ink);
+  }
+
+  .pm-dash[data-ai-echo~="region"] .pm-filters {
+    animation: none;
+    box-shadow: inset 0 0 0 0.125rem var(--pm-tint), var(--pm-shadow);
+  }
+
+  .pm-ai__dot {
+    animation: none;
+    opacity: 0.7;
+  }
+}
